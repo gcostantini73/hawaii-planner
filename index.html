@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0e7490">
+<!-- Aggiungi a Home su iPhone: si apre a tutto schermo come un'app -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hawaii 2026">
+<title>Hawaii Travel Planner 2026 🌺</title>
+<style>
+  :root{
+    --bg:#f0f9ff; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --line:#e2e8f0; --brand:#0e7490; --brand2:#0891b2;
+    --ok:#16a34a; --okbg:#dcfce7; --bad:#dc2626; --badbg:#fee2e2;
+    --accent:#f59e0b;
+    --navh:64px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom));
+    -webkit-text-size-adjust:100%;
+  }
+  header{
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+    color:#fff; padding:calc(env(safe-area-inset-top) + 18px) 18px 18px;
+    position:sticky; top:0; z-index:20;
+  }
+  header h1{margin:0;font-size:20px;font-weight:700}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .wrap{max-width:560px;margin:0 auto;padding:16px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  .card h2{margin:0 0 10px;font-size:15px;color:var(--brand)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .lbl{font-size:14px;font-weight:600}
+  .row .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  input[type=text],input[type=number],textarea,input:not([type]){
+    font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 10px;
+    background:#fff;color:var(--ink);width:100%;
+  }
+  input[type=number]{text-align:right}
+  .price{max-width:120px}
+  /* Campo prezzo a tutta larghezza dentro la colonna (visibile su iPhone) */
+  .pricefield{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .pricefield label{font-size:12px;font-weight:600;color:var(--brand);white-space:nowrap}
+  .pricefield input{flex:1;max-width:none;text-align:right}
+  textarea{min-height:160px;resize:vertical;line-height:1.5}
+  .chk{width:26px;height:26px;flex:0 0 auto;accent-color:var(--brand)}
+  .pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .pill.alta{background:#fef3c7;color:#92400e}
+  .pill.media{background:#e0f2fe;color:#075985}
+  .big{font-size:22px;font-weight:800}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .okbox{background:var(--okbg);color:var(--ok)} .badbox{background:var(--badbg);color:var(--bad)}
+  .totbox{border-radius:12px;padding:12px;text-align:center;margin-top:8px}
+  .progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+  .progress > span{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
+  .muted{color:var(--muted);font-size:12px}
+  .stack{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+  .done{opacity:.5;text-decoration:line-through}
+  .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .lnk{font-size:12px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:8px;
+       background:#ecfeff;color:var(--brand);border:1px solid #cffafe;white-space:nowrap}
+  .lnk:active{background:#cffafe}
+  .lnk.alert{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+  .lnk.alert:active{background:#fed7aa}
+  .tip{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;margin-top:6px;font-size:12px;color:#166534;line-height:1.5}
+  .tip b{color:#14532d}
+  /* Navigazione a tab in basso (comoda col pollice) */
+  nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:rgba(255,255,255,.96);backdrop-filter:saturate(180%) blur(12px);
+    border-top:1px solid var(--line);
+    display:flex;overflow-x:auto;
+    padding-bottom:env(safe-area-inset-bottom);
+    -webkit-overflow-scrolling:touch;
+  }
+  nav button{
+    flex:1 0 auto;min-width:62px;border:none;background:none;color:var(--muted);
+    font:inherit;font-size:10px;font-weight:600;padding:8px 4px;
+    display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  }
+  nav button .ico{font-size:20px}
+  nav button.active{color:var(--brand)}
+  section[hidden]{display:none}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .tools button{
+    flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);
+    font:inherit;font-size:13px;font-weight:600;padding:10px;border-radius:10px;cursor:pointer;
+  }
+  .tools button.danger{color:var(--bad);border-color:#fecaca}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌺 Hawaii Travel Planner 2026</h1>
+  <p>Roma → San Francisco → Maui · 22–29 ago · famiglia di 4</p>
+</header>
+
+<div class="wrap">
+
+  <!-- RIEPILOGO -->
+  <section id="riepilogo">
+    <div class="card">
+      <h2>Riepilogo viaggio</h2>
+      <div class="row"><span class="lbl">Partenza</span><span>Roma</span></div>
+      <div class="row"><span class="lbl">Viaggiatori</span><span>2 adulti + 2 ragazzi</span></div>
+      <div class="row"><span class="lbl">Periodo</span><span>22–29 ago 2026 (+ estensione?)</span></div>
+      <div class="row"><span class="lbl">Sosta USA</span><span>San Francisco · 2 notti</span></div>
+      <div class="row"><span class="lbl">Destinazione</span><span>Maui</span></div>
+      <div class="row"><span class="lbl">Alloggio</span><span>Marriott's Maui Ocean Club (scambio)</span></div>
+      <div class="row"><span class="lbl">Stile</span><span>Mare, natura, relax e attività</span></div>
+    </div>
+    <div class="card">
+      <h2>Budget a colpo d'occhio</h2>
+      <div class="row"><span class="lbl">Totale stimato</span><span class="big" id="rTot">€0</span></div>
+      <div class="row"><span class="lbl">Disponibile</span><span id="rDisp">€6.000</span></div>
+      <div class="totbox" id="rDiffBox"><span class="muted">Differenza</span><br><span class="big" id="rDiff">€0</span></div>
+    </div>
+    <div class="card">
+      <h2>Avanzamento checklist</h2>
+      <div id="rChkLabel" class="lbl">0 / 8 completate</div>
+      <div class="progress"><span id="rChkBar"></span></div>
+    </div>
+    <div class="card">
+      <h2>📐 Stima di massima (alta stagione)</h2>
+      <div id="estList"></div>
+      <div class="row"><span class="lbl">Totale indicativo viaggio</span><span class="big" id="estTot">€0</span></div>
+      <div class="tip" style="background:#fffbeb;border-color:#fde68a;color:#92400e">
+        ⚠️ Cifre <b>puramente indicative</b> per una famiglia di 4 ad agosto.
+        Il <b>resort è in scambio</b> (gratis), e i <b>pasti</b> sono ridotti perché
+        le ville hanno la <b>cucina</b>: stima ~metà sere cucinate + spesa al supermercato.
+        Esclude shopping e imprevisti.
+      </div>
+    </div>
+  </section>
+
+  <!-- VOLI -->
+  <section id="voli" hidden>
+    <div class="card">
+      <h2>✈️ Voli</h2>
+      <div class="tip">
+        <b>💡 Prezzi automatici (gratis):</b> tocca <b>🔔 Alert prezzo</b> su una tratta,
+        si apre Google Flights. Lì attiva <b>“Monitora i prezzi”</b> (l'interruttore in alto):
+        Google ti manderà un'email quando il prezzo scende. Niente abbonamenti.
+      </div>
+      <div id="voliList"></div>
+    </div>
+  </section>
+
+  <!-- SAN FRANCISCO -->
+  <section id="sf" hidden>
+    <div class="card">
+      <h2>🌉 San Francisco · 2 notti</h2>
+      <div id="sfList"></div>
+    </div>
+  </section>
+
+  <!-- RESORT -->
+  <section id="resort" hidden>
+    <div class="card">
+      <h2>🏝️ Resort Maui (scambio membership)</h2>
+      <div class="tip">
+        <b>🏆 Consigliato: Marriott's Maui Ocean Club.</b> È l'unico che copre
+        le tue date <b>22–29 ago</b>, è <b>gratis</b>, ha la valutazione più alta
+        (4,5★) e di gran lunga più recensioni (333) → giudizio più affidabile.
+        <br>🍳 Le ville hanno <b>cucina</b>: cucinando alcune sere risparmi parecchio sui pasti.
+      </div>
+      <p class="muted">Ordinati per: disponibilità date → valutazione → recensioni. Spunta quello scelto.</p>
+      <div id="resortList"></div>
+    </div>
+  </section>
+
+  <!-- AUTO -->
+  <section id="auto" hidden>
+    <div class="card">
+      <h2>🚗 Noleggio auto</h2>
+      <div id="autoList"></div>
+    </div>
+  </section>
+
+  <!-- ATTIVITÀ -->
+  <section id="attivita" hidden>
+    <div class="card">
+      <h2>🤙 Attività</h2>
+      <div id="attList"></div>
+    </div>
+  </section>
+
+  <!-- BUDGET -->
+  <section id="budget" hidden>
+    <div class="card">
+      <h2>💶 Preventivo viaggio</h2>
+      <p class="muted">Cifre indicative editabili: scrivi il prezzo reale appena lo conosci.</p>
+      <div id="budgetList"></div>
+      <div class="row"><span class="lbl">Totale costi viaggio</span><span class="big" id="bTot">€0</span></div>
+      <div class="row"><span class="lbl">Budget disponibile (escluso resort)</span><input class="price" type="number" inputmode="numeric" id="bDisp"></div>
+      <div class="totbox" id="bDiffBox"><span class="muted">Differenza</span><br><span class="big" id="bDiff">€0</span></div>
+    </div>
+    <div class="card">
+      <h2>🏝️ Resort (scambio membership)</h2>
+      <p class="muted">Contabilizzato a parte, come da tua impostazione.</p>
+      <div id="budgetResortList"></div>
+      <div class="row"><span class="lbl">Totale resort</span><span class="big" id="bResTot">€0</span></div>
+    </div>
+    <div class="card">
+      <h2>🧮 Totale generale viaggio</h2>
+      <div class="totbox okbox"><span class="muted">Costi viaggio + resort</span><br><span class="big" id="bGrand">€0</span></div>
+    </div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section id="checklist" hidden>
+    <div class="card">
+      <h2>✅ Checklist pre-partenza</h2>
+      <div id="chkList"></div>
+    </div>
+  </section>
+
+  <!-- NOTE -->
+  <section id="note" hidden>
+    <div class="card">
+      <h2>📝 Note</h2>
+      <p class="muted">Link, dubbi, idee, ristoranti, voli, attività…</p>
+      <textarea id="noteArea" data-key="note" placeholder="Scrivi qui…"></textarea>
+    </div>
+    <div class="card">
+      <h2>⚙️ Dati &amp; backup</h2>
+      <p class="muted">I dati sono salvati su questo iPhone (offline). Esporta un backup o azzera tutto.</p>
+      <div class="tools">
+        <button onclick="exportData()">⬇️ Esporta backup</button>
+        <button onclick="document.getElementById('imp').click()">⬆️ Importa</button>
+        <button class="danger" onclick="resetData()">🗑️ Azzera</button>
+      </div>
+      <input id="imp" type="file" accept="application/json" hidden onchange="importData(event)">
+    </div>
+  </section>
+
+</div>
+
+<nav id="nav"></nav>
+
+<script>
+"use strict";
+const STORE = "hawaii2026";
+const EUR = n => "€" + (Number(n)||0).toLocaleString("it-IT");
+
+// ---- Dati iniziali ---------------------------------------------------------
+const TABS = [
+  {id:"riepilogo", ico:"🏠", label:"Home"},
+  {id:"voli",      ico:"✈️", label:"Voli"},
+  {id:"sf",        ico:"🌉", label:"SF"},
+  {id:"resort",    ico:"🏝️", label:"Resort"},
+  {id:"auto",      ico:"🚗", label:"Auto"},
+  {id:"attivita",  ico:"🤙", label:"Attività"},
+  {id:"budget",    ico:"💶", label:"Budget"},
+  {id:"checklist", ico:"✅", label:"Check"},
+  {id:"note",      ico:"📝", label:"Note"},
+];
+
+const VOLI = [
+  {t:"Roma → San Francisco", f:"fco", to:"sfo", g:"voli da Roma a San Francisco agosto 2026"},
+  {t:"San Francisco → Maui", f:"sfo", to:"ogg", g:"flights San Francisco to Kahului Maui agosto 2026"},
+  {t:"Maui → Roma", f:"ogg", to:"fco", g:"flights Kahului Maui to Rome agosto 2026"},
+  {t:"Opzione completa (multi-tratta)", multi:true},
+];
+// Stime approssimative per famiglia di 4, agosto 2026 (alta stagione). In €.
+const SF = [
+  {n:"Hotel 2 notti", d:"Union Square / Fisherman's Wharf", est:600},
+  {n:"Transfer aeroporto", d:"BART / taxi / Uber", est:80},
+  {n:"Golden Gate Bridge", d:"Vista + passeggiata (gratis)", est:0},
+  {n:"Alcatraz", d:"Tour (prenotare in anticipo!)", est:150},
+  {n:"Fisherman's Wharf / Pier 39", d:"Leoni marini, street food", est:80},
+  {n:"Cable Car", d:"Esperienza classica", est:60},
+  {n:"Cena tipica", d:"Clam chowder / seafood", est:120},
+];
+// Resort disponibili in SCAMBIO (membership). costo = totale settimana.
+// rating su 5, rev = n. recensioni soci, date = settimane disponibili,
+// match = true se copre le date del viaggio (22–29 ago).
+const RESORT = [
+  {n:"Marriott's Maui Ocean Club", cod:"MMO", z:"Ka'anapali", p:"Family, spiaggia, attività",
+   rating:4.5, rev:333, costo:0, date:["21–28 ago","22–29 ago","23–30 ago"], match:true},
+  {n:"Westin Ka'anapali Ocean Resort Villas", cod:"KAA", z:"Ka'anapali", p:"Ville, piscine, spiaggia",
+   rating:4.5, rev:111, costo:37, date:["21–28 ago","23–30 ago"], match:false},
+  {n:"Westin Ka'anapali Ocean Resort North", cod:"KAN", z:"Ka'anapali", p:"Vivace, ottima posizione",
+   rating:4.2, rev:170, costo:0, date:["16–23 ago","21–28 ago","28 ago–4 set"], match:false},
+  {n:"Marriott's Maui Lahaina & Napili Villas", cod:"MM1", z:"Napili", p:"Tranquillo, residence",
+   rating:4.5, rev:75, costo:0, date:["14–21 ago","30 ago–6 set"], match:false},
+];
+// Stima auto = totale 7 giorni, categoria SUV/intermedia, agosto.
+const AUTO = [
+  {n:"Hertz", est:600},
+  {n:"Alamo", est:550},
+  {n:"Budget", est:520},
+  {n:"Discover Cars", est:480},
+];
+const ATT = [
+  {n:"Road to Hana", pr:"alta", est:400},
+  {n:"Haleakala sunset", pr:"alta", est:100},
+  {n:"Snorkeling Molokini / Turtle Town", pr:"alta", est:450},
+  {n:"Lezione surf ragazzi", pr:"media", est:180},
+  {n:"Luau hawaiano", pr:"media", est:550},
+  {n:"Giornata relax resort", pr:"alta", est:50},
+];
+// Preventivo dettagliato. cat: voce raggruppata. res=true → voce resort (scambio, fuori dai 6.000).
+const BUDGET = [
+  {k:"b_voli",    n:"✈️ Voli A/R (4 pax)", v:4000},
+  {k:"b_sf",      n:"🌉 San Francisco (2 notti)", v:1090},
+  {k:"b_auto",    n:"🚗 Auto Maui (7 gg, SUV)", v:540},
+  {k:"b_benzina", n:"⛽ Benzina / pedaggi", v:120},
+  {k:"b_pasti",   n:"🍽️ Pasti (cucina in villa)", v:750},
+  {k:"b_spesa",   n:"🛒 Spesa supermercato", v:250},
+  {k:"b_attivita",n:"🤙 Attività ed escursioni", v:1730},
+  {k:"b_assic",   n:"🛡️ Assicurazione viaggio/sanitaria", v:300},
+  {k:"b_esta",    n:"🇺🇸 ESTA (4 × ~20€)", v:80},
+  {k:"b_esim",    n:"📱 eSIM / dati USA", v:60},
+  {k:"b_extra",   n:"💸 Mance / extra / imprevisti", v:300},
+];
+// Resort: in scambio membership = €0, contabilizzato a parte (fuori dai 6.000).
+const BUDGET_RESORT = [
+  {k:"b_resort",     n:"🏝️ Resort Maui Ocean Club (scambio)", v:0},
+  {k:"b_resort_fee", n:"🏨 Resort fee / parcheggio (~$40/g ×7)", v:260},
+];
+const CHK = [
+  "Controllare passaporti",
+  "Fare ESTA per tutti",
+  "Impostare alert voli",
+  "Prenotare auto",
+  "Scegliere resort Marriott",
+  "Prenotare attività principali",
+  "Spesa supermercato per cucinare in villa",
+  "Assicurazione sanitaria USA",
+  "Salvare documenti offline su iPhone",
+];
+
+// ---- Link prezzi / prenotazione (aprono Safari) ----------------------------
+const sky      = (f,t)=> `https://www.skyscanner.it/trasporti/voli/${f}/${t}/`;
+const gflights = q => `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
+const gyg      = q => `https://www.getyourguide.it/-s?q=${encodeURIComponent(q)}`;
+const booking  = q => `https://www.booking.com/searchresults.it.html?ss=${encodeURIComponent(q)}`;
+const gsearch  = q => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+const CAR_SITES = {
+  "Hertz":"https://www.hertz.it",
+  "Alamo":"https://www.alamo.it",
+  "Budget":"https://www.budget.com",
+  "Discover Cars":"https://www.discovercars.com/it/united-states/maui",
+};
+// Date viaggio (formato per i link di ricerca).
+const DATE = {sfIn:"2026-08-20", sfOut:"2026-08-22", mauiIn:"2026-08-22", mauiOut:"2026-08-29"};
+// Booking precompilato con destinazione + date + 2 adulti 2 bambini.
+const bookingDates = (dest,inD,outD)=>
+  `https://www.booking.com/searchresults.it.html?ss=${encodeURIComponent(dest)}`+
+  `&checkin=${inD}&checkout=${outD}&group_adults=2&group_children=2&age=14&age=11&no_rooms=1`;
+// Discover Cars Maui precompilato 7 giorni.
+const carMaui = `https://www.discovercars.com/it/united-states/maui?pickup_date=${DATE.mauiIn}T10:00&return_date=${DATE.mauiOut}T10:00`;
+
+// ---- Persistenza -----------------------------------------------------------
+let data = load();
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE)) || {}; }catch(e){ return {}; } }
+function save(){ localStorage.setItem(STORE, JSON.stringify(data)); }
+function get(k, def){ return (k in data) ? data[k] : def; }
+function set(k, v){ data[k] = v; save(); }
+
+// ---- Helper di rendering ---------------------------------------------------
+function priceInput(key){
+  const i = document.createElement("input");
+  i.type="number"; i.inputMode="numeric"; i.className="price"; i.placeholder="€";
+  i.value = get(key, "");
+  i.addEventListener("input", ()=>{ set(key, i.value); recalc(); });
+  return i;
+}
+function textInput(key, ph){
+  const i = document.createElement("input");
+  i.type="text"; i.placeholder=ph||""; i.value = get(key, "");
+  i.addEventListener("input", ()=> set(key, i.value));
+  return i;
+}
+function checkbox(key, onToggle, def){
+  const c = document.createElement("input");
+  c.type="checkbox"; c.className="chk"; c.checked = !!get(key, def||false);
+  c.addEventListener("change", ()=>{ set(key, c.checked); if(onToggle) onToggle(c.checked); });
+  return c;
+}
+function rowEl(){ const d=document.createElement("div"); d.className="row"; return d; }
+// Etichetta stima "≈ €X" sotto la voce.
+function estLabel(est, suffix){
+  const e = document.createElement("div"); e.className="sub";
+  e.textContent = "stima ≈ "+EUR(est)+(suffix||"");
+  e.style.color = "#0e7490"; e.style.fontWeight = "600";
+  return e;
+}
+// Price input che parte dalla stima se l'utente non ha ancora inserito nulla.
+function priceInputEst(key, est){
+  const i = priceInput(key);
+  if(get(key,"")==="" && est!=null) i.placeholder = "≈"+est;
+  return i;
+}
+// Blocco prezzo etichettato a tutta larghezza (ben visibile su iPhone).
+function priceField(key, est, labelText){
+  const wrap = document.createElement("div"); wrap.className="pricefield";
+  const lab = document.createElement("label"); lab.textContent = labelText || "💶 Prezzo €";
+  wrap.append(lab, priceInputEst(key, est));
+  return wrap;
+}
+function linkRow(links){
+  const d = document.createElement("div"); d.className="links";
+  links.forEach(l=>{
+    const a = document.createElement("a");
+    a.className = l.alert ? "lnk alert" : "lnk"; a.href=l.url; a.target="_blank"; a.rel="noopener"; a.textContent=l.label;
+    d.append(a);
+  });
+  return d;
+}
+
+// ---- Build sezioni ---------------------------------------------------------
+function buildVoli(){
+  const box = document.getElementById("voliList");
+  VOLI.forEach((v,i)=>{
+    const r = rowEl();
+    const stack = document.createElement("div"); stack.className="stack";
+    const lbl = document.createElement("div"); lbl.className="lbl"; lbl.textContent=v.t;
+    const note = textInput("voli_note_"+i, "Compagnia, prezzo, scali, link…");
+    stack.append(lbl, note);
+    const links = v.multi
+      ? [{label:"🔔 Alert prezzo", url:gflights(v.g||"voli Maui Hawaii agosto 2026"), alert:true},
+         {label:"✈️ Google Flights", url:"https://www.google.com/travel/flights"},
+         {label:"🔎 Skyscanner", url:"https://www.skyscanner.it/"}]
+      : [{label:"🔔 Alert prezzo", url:gflights(v.g), alert:true},
+         {label:"✈️ Google Flights", url:gflights(v.g)},
+         {label:"🔎 Skyscanner", url:sky(v.f,v.to)}];
+    stack.append(linkRow(links));
+    r.append(stack);
+    box.append(r);
+  });
+}
+function buildSF(){
+  const box = document.getElementById("sfList");
+  SF.forEach((s,i)=>{
+    const r = rowEl();
+    const stack = document.createElement("div"); stack.className="stack";
+    const lbl = document.createElement("div"); lbl.className="lbl"; lbl.textContent=s.n;
+    const sub = document.createElement("div"); sub.className="sub"; sub.textContent=s.d;
+    stack.append(lbl, sub, estLabel(s.est));
+    let url;
+    if(/Hotel/.test(s.n))        url = bookingDates("San Francisco", DATE.sfIn, DATE.sfOut);
+    else if(/Alcatraz/.test(s.n)) url = "https://www.cityexperiences.com/san-francisco/city-cruises/alcatraz/";
+    else                          url = gyg(s.n+" San Francisco");
+    stack.append(linkRow([{label:"🔎 Prezzi / Prenota", url}]));
+    stack.append(priceField("sf_price_"+i, s.est));
+    r.append(stack, checkbox("sf_done_"+i));
+    box.append(r);
+  });
+}
+function stars(rating){
+  const full = Math.round(rating);
+  return "★".repeat(full) + "☆".repeat(5-full);
+}
+function buildResort(){
+  const box = document.getElementById("resortList");
+  // Ordino: prima chi copre le date, poi per rating, poi per n. recensioni.
+  const ordered = RESORT.map((s,i)=>({s,i}))
+    .sort((a,b)=> (b.s.match-a.s.match) || (b.s.rating-a.s.rating) || (b.s.rev-a.s.rev));
+  ordered.forEach(({s,i})=>{
+    const r = rowEl();
+    const stack = document.createElement("div"); stack.className="stack";
+    const top = document.createElement("div"); top.style.display="flex"; top.style.gap="6px"; top.style.alignItems="center"; top.style.flexWrap="wrap";
+    const lbl = document.createElement("span"); lbl.className="lbl"; lbl.textContent=s.n;
+    top.append(lbl);
+    if(s.match){
+      const badge = document.createElement("span"); badge.className="pill"; badge.style.background="#dcfce7"; badge.style.color="#166534";
+      badge.textContent="✓ copre 22–29 ago"; top.append(badge);
+    }
+    if(s.cod==="MMO"){
+      r.style.background="#f0fdfa"; r.style.borderRadius="10px"; r.style.padding="10px"; r.style.border="2px solid #14b8a6";
+      const best = document.createElement("span"); best.className="pill"; best.style.background="#14b8a6"; best.style.color="#fff";
+      best.textContent="🏆 SCELTO"; top.append(best);
+    }
+    stack.append(top);
+    const sub = document.createElement("div"); sub.className="sub"; sub.textContent=s.z+" · "+s.p+" · cod. "+s.cod;
+    // Riga valutazione: stelle + numero recensioni.
+    const rate = document.createElement("div"); rate.className="sub";
+    rate.innerHTML = `<span style="color:#f59e0b;font-size:14px">${stars(s.rating)}</span> `+
+                     `<b>${s.rating.toFixed(1)}</b> · ${s.rev} recensioni soci`;
+    // Costo scambio.
+    const cost = document.createElement("div"); cost.className="sub"; cost.style.fontWeight="600";
+    cost.style.color = s.costo===0 ? "#166534" : "#c2410c";
+    cost.textContent = s.costo===0 ? "💚 Scambio GRATIS" : "Scambio ≈ "+EUR(s.costo)+"/settimana";
+    // Date disponibili.
+    const dates = document.createElement("div"); dates.className="sub";
+    dates.textContent = "📅 " + s.date.join(" · ");
+    stack.append(sub, rate, cost, dates);
+    stack.append(linkRow([
+      {label:"📷 Foto / Dettagli", url:gsearch(s.n+" Maui resort")},
+      {label:"🗺️ Mappa", url:"https://www.google.com/maps/search/"+encodeURIComponent(s.n+" Maui")},
+    ]));
+    r.append(stack, checkbox("resort_sel_"+i, null, s.cod==="MMO"));
+    box.append(r);
+  });
+}
+function buildAuto(){
+  const box = document.getElementById("autoList");
+  AUTO.forEach((a,i)=>{
+    const r = rowEl();
+    const stack = document.createElement("div"); stack.className="stack";
+    const lbl = document.createElement("div"); lbl.className="lbl"; lbl.textContent=a.n;
+    const note = textInput("auto_note_"+i, "Categoria, prezzo, assicurazione, link…");
+    stack.append(lbl, note, estLabel(a.est, " · 7 gg, SUV"));
+    stack.append(linkRow([
+      {label:"🔎 Sito / Prezzi", url:CAR_SITES[a.n]||gsearch(a.n+" noleggio auto Maui")},
+      {label:"Confronta Maui", url:carMaui},
+    ]));
+    stack.append(priceField("auto_price_"+i, a.est, "💶 Prezzo 7gg €"));
+    r.append(stack);
+    box.append(r);
+  });
+}
+function buildAtt(){
+  const box = document.getElementById("attList");
+  ATT.forEach((a,i)=>{
+    const r = rowEl();
+    const stack = document.createElement("div"); stack.className="stack";
+    const top = document.createElement("div"); top.style.display="flex"; top.style.gap="6px"; top.style.alignItems="center";
+    const lbl = document.createElement("span"); lbl.className="lbl"; lbl.textContent=a.n;
+    const pill = document.createElement("span"); pill.className="pill "+a.pr; pill.textContent=a.pr;
+    top.append(lbl, pill);
+    stack.append(top);
+    stack.append(estLabel(a.est, " · famiglia 4"));
+    stack.append(linkRow([{label:"🔎 Prezzi / Prenota", url:gyg(a.n+" Maui")}]));
+    stack.append(priceField("att_price_"+i, a.est));
+    r.append(stack, checkbox("att_done_"+i));
+    box.append(r);
+  });
+}
+function budgetRow(b, box){
+  const r = rowEl();
+  const lbl = document.createElement("span"); lbl.className="lbl"; lbl.textContent=b.n;
+  const i = document.createElement("input");
+  i.type="number"; i.inputMode="numeric"; i.className="price";
+  i.value = get(b.k, b.v);
+  i.addEventListener("input", ()=>{ set(b.k, i.value); recalc(); });
+  r.append(lbl, i);
+  box.append(r);
+}
+function buildBudget(){
+  const box = document.getElementById("budgetList");
+  BUDGET.forEach(b=> budgetRow(b, box));
+  const resBox = document.getElementById("budgetResortList");
+  BUDGET_RESORT.forEach(b=> budgetRow(b, resBox));
+  const disp = document.getElementById("bDisp");
+  disp.value = get("b_disp", 6000);
+  disp.addEventListener("input", ()=>{ set("b_disp", disp.value); recalc(); });
+}
+function buildChk(){
+  const box = document.getElementById("chkList");
+  CHK.forEach((c,i)=>{
+    const r = rowEl();
+    const stack = document.createElement("div"); stack.className="stack";
+    const lbl = document.createElement("span"); lbl.className="lbl"; lbl.textContent=c;
+    if(get("chk_"+i,false)) lbl.classList.add("done");
+    const cb = checkbox("chk_"+i, on=>{ lbl.classList.toggle("done", on); recalcChk(); });
+    stack.append(lbl);
+    if(/ESTA/.test(c))       stack.append(linkRow([{label:"🇺🇸 Sito ESTA ufficiale", url:"https://esta.cbp.dhs.gov/"}]));
+    if(/passaporti/i.test(c)) stack.append(linkRow([{label:"🛂 Verifica scadenza", url:gsearch("validità passaporto viaggio USA")}]));
+    r.append(cb, stack);
+    box.append(r);
+  });
+}
+
+// ---- Stima di massima ------------------------------------------------------
+function buildEst(){
+  // Stima aggregata per categoria (volo escluso dai dettagli: usa il budget).
+  const sfTot     = SF.reduce((s,x)=>s+x.est,0);
+  // Resort ora in SCAMBIO membership: costo settimana (0 o pochi €).
+  const resortTot = Math.min(...RESORT.filter(r=>r.match).map(r=>r.costo)); // miglior opzione che copre le date
+  const autoTot   = Math.round(AUTO.reduce((s,x)=>s+x.est,0)/AUTO.length); // media
+  const attTot    = ATT.reduce((s,x)=>s+x.est,0);
+  const voli      = 4000; // come da budget iniziale
+  // Pasti: con cucina in villa, ~metà sere cuciniamo. Spesa + ristoranti.
+  const pasti     = 750;
+
+  const righe = [
+    ["✈️ Voli (4 pax)", voli],
+    ["🌉 San Francisco (2 notti)", sfTot],
+    ["🏝️ Resort Maui (scambio)", resortTot, resortTot===0 ? "GRATIS 💚" : null],
+    ["🚗 Auto Maui (7 gg)", autoTot],
+    ["🍽️ Pasti (con cucina in villa)", pasti],
+    ["🤙 Attività", attTot],
+  ];
+  const box = document.getElementById("estList"); box.innerHTML="";
+  righe.forEach(([n,val,range])=>{
+    const r = rowEl();
+    const l = document.createElement("span"); l.className="lbl"; l.textContent=n;
+    const v = document.createElement("span"); v.textContent = range || EUR(val);
+    r.append(l,v); box.append(r);
+  });
+  const totMin = voli + sfTot + resortTot + autoTot + pasti + attTot;
+  document.getElementById("estTot").textContent = "da " + EUR(totMin);
+}
+
+// ---- Calcoli live ----------------------------------------------------------
+function recalc(){
+  let tot = 0;
+  BUDGET.forEach(b=> tot += Number(get(b.k, b.v))||0 );
+  let resTot = 0;
+  BUDGET_RESORT.forEach(b=> resTot += Number(get(b.k, b.v))||0 );
+  const disp = Number(get("b_disp", 6000))||0;
+  const diff = disp - tot;
+  const grand = tot + resTot;
+
+  document.getElementById("bTot").textContent = EUR(tot);
+  document.getElementById("rTot").textContent = EUR(tot);
+  document.getElementById("rDisp").textContent = EUR(disp);
+  document.getElementById("bResTot").textContent = EUR(resTot);
+  document.getElementById("bGrand").textContent = EUR(grand);
+
+  ["bDiff","rDiff"].forEach(id=>{
+    const el = document.getElementById(id);
+    el.textContent = EUR(diff);
+  });
+  ["bDiffBox","rDiffBox"].forEach(id=>{
+    const box = document.getElementById(id);
+    box.classList.toggle("okbox", diff>=0);
+    box.classList.toggle("badbox", diff<0);
+  });
+}
+function recalcChk(){
+  let done = 0;
+  CHK.forEach((c,i)=>{ if(get("chk_"+i,false)) done++; });
+  document.getElementById("rChkLabel").textContent = done+" / "+CHK.length+" completate";
+  document.getElementById("rChkBar").style.width = (done/CHK.length*100)+"%";
+}
+
+// ---- Navigazione -----------------------------------------------------------
+function buildNav(){
+  const nav = document.getElementById("nav");
+  TABS.forEach(t=>{
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="ico">${t.ico}</span><span>${t.label}</span>`;
+    b.onclick = ()=> show(t.id, b);
+    b.dataset.id = t.id;
+    nav.append(b);
+  });
+}
+function show(id, btn){
+  TABS.forEach(t=> document.getElementById(t.id).hidden = (t.id!==id) );
+  document.querySelectorAll("nav button").forEach(b=> b.classList.toggle("active", b.dataset.id===id));
+  window.scrollTo(0,0);
+  set("_tab", id);
+}
+
+// ---- Backup ----------------------------------------------------------------
+function exportData(){
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "hawaii-2026-backup.json";
+  a.click();
+}
+function importData(ev){
+  const f = ev.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e =>{
+    try{ data = JSON.parse(e.target.result); save(); location.reload(); }
+    catch(err){ alert("File non valido."); }
+  };
+  reader.readAsText(f);
+}
+function resetData(){
+  if(confirm("Azzerare tutti i dati salvati su questo iPhone?")){
+    localStorage.removeItem(STORE); location.reload();
+  }
+}
+
+// ---- Avvio -----------------------------------------------------------------
+buildNav(); buildVoli(); buildSF(); buildResort(); buildAuto();
+buildAtt(); buildBudget(); buildChk(); buildEst();
+recalc(); recalcChk();
+const start = get("_tab","riepilogo");
+show(start, document.querySelector(`nav button[data-id="${start}"]`));
+</script>
+</body>
+</html>
